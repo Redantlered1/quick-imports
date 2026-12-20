@@ -1,3 +1,4 @@
+import {findEquipment,applyEquipment} from "./equipment.mjs";
 import {repairImages,imageDir} from "./image-storage.mjs";
 import {findFeatures,applyFeatures} from "./feature-packs.mjs";
 import {spellPlan,attachSpells} from "./spells.mjs";
@@ -16,7 +17,7 @@ export function link(value){
 export function openImport(npc){
  const d=document.createElement("dialog");
  d.style.cssText="width:500px;max-height:88vh;overflow:auto;background:#202530;color:#eee;padding:22px;border:1px solid #bc995e;border-radius:10px";
- d.innerHTML='<form style="display:grid;gap:10px"><strong>Quick Imports 0.11.1 · '+(npc?'Monster':'Item')+'</strong><input required name="url" placeholder="Paste D&D Beyond URL"><button type="button" id="lookup">Find in compendiums</button><div id="msg" role="status"></div><label>Copy the stat block or item text here if no match is found</label><textarea rows="7" maxlength="50000" name="body"></textarea><button type="button" id="read">Preview pasted text</button><section hidden><label>Name<input name="title"></label><div id="stats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"></div><label>Save to<select name="destination"><option value="pack">Compendium only</option><option value="world">World only</option><option value="both">Both</option></select></label><button id="saveImport" type="button">Import</button><div id="saveStatus" role="alert" style="white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;line-height:1.4"></div></section><button type="button" id="cancel">Close</button></form>';
+ d.innerHTML='<form style="display:grid;gap:10px"><strong>Quick Imports 0.12.0 · '+(npc?'Monster':'Item')+'</strong><input required name="url" placeholder="Paste D&D Beyond URL"><button type="button" id="lookup">Find in compendiums</button><div id="msg" role="status"></div><label>Copy the stat block or item text here if no match is found</label><textarea rows="7" maxlength="50000" name="body"></textarea><button type="button" id="read">Preview pasted text</button><section hidden><label>Name<input name="title"></label><div id="stats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"></div><label>Save to<select name="destination"><option value="pack">Compendium only</option><option value="world">World only</option><option value="both">Both</option></select></label><button id="saveImport" type="button">Import</button><div id="saveStatus" role="alert" style="white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;line-height:1.4"></div></section><button type="button" id="cancel">Close</button></form>';
  document.body.append(d);
  const q=x=>d.querySelector(x), f=q("form"), field=k=>f.elements.namedItem(k), msg=t=>q("#msg").textContent=t;
  let source,ref;
@@ -133,7 +134,7 @@ export function openImport(npc){
  }
  return changes;
  }
- let packFeatures;
+ let packFeatures,packEquipment;
  function preview(doc){
  status.textContent="";source=doc;
  destination.value="pack";
@@ -171,17 +172,26 @@ export function openImport(npc){
  const featureRows=document.createElement("div");
  featureRows.textContent="Checking Monster Features…";summary.append(featureRows);
  packFeatures=findFeatures(sample.items,game.packs);
- packFeatures.then(sources=>{
+ packEquipment=findEquipment(s,sample.items,game.packs);
+ Promise.all([packFeatures,packEquipment]).then(([sources,equipment])=>{
  const matches=applyFeatures(sample,sources,()=>foundry.utils.randomID());
+ const {added,missing}=applyEquipment(sample,equipment);
  featureRows.replaceChildren();
+ if(added.length||missing.length){
+ const line=document.createElement("div");
+ line.textContent="Gear · "+added.map(i=>i.name+" ×"+i.system.quantity).join(", ")+(missing.length?" · Unmatched: "+missing.join(", "):"");
+ featureRows.append(line);
+ }
  for(const item of sample.items){
- const acts=Object.values(item.system.activities);
+ if(added.includes(item)&&item.type!=="weapon")continue;
+ const acts=Object.values(item.system.activities??{});
  for(const act of acts.length?acts:[null]){
  const row=document.createElement("div");
  const rolls=act?.damage?.parts?.map(p=>(p.custom?.formula||p.number+"d"+p.denomination+(p.bonus?(/^-/.test(p.bonus)?"":"+")+p.bonus:""))+" "+p.types.join("/")).join(" + ");
  const kind=act?.type==="utility"?act.activation.type+(act.roll?.formula?" · +"+act.roll.formula+" AC":""):act?.type==="save"?"DC "+act.save.dc.formula+" "+act.save.ability[0].toUpperCase()+" save":act?.type;
  row.textContent=(act?.type==="utility"?item.name:act?.name??item.name)+" — "+(act?kind+(rolls?" · "+rolls:""):"text only");
- const match=matches.get(item);
+ if(item.type==="weapon")row.textContent+=" · equipment";
+ const match=item.type==="weapon"?null:matches.get(item);
  if(match)row.textContent+=" · "+({native:"adapted activity",matched:"parsed activity + system match",icon:"icon only",custom:"custom"})[match];
  row.style.color=act?"#9ddfcf":"#eac488";featureRows.append(row);
  }
@@ -301,6 +311,8 @@ export function openImport(npc){
  if(mode!=="art"){
  progress("Matching Monster Features");
  applyFeatures(data,await packFeatures,()=>foundry.utils.randomID());
+ progress("Matching equipment");
+ applyEquipment(data,await packEquipment);
  }
  const plan=spellPlan(plainBlock(field("body").value));
  if(plan.spells.length&&mode!=="art"){

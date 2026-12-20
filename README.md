@@ -41,3 +41,9 @@ Reimport from pasted text to upgrade an older pack entry. Existing world actors 
 Pasted NPCs look up matching names in the D&D 5e Monster Features pack and then the legacy SRD pack. No extra module is required. Preview labels show when an icon alone was copied, an existing parsed activity matched, or an activity was adapted. Supported templates include simple utility actions, healing and Legendary Resistance. Review the card before use. Imported healing needs manual activation.
 
 Parsed attacks, saves and custom actions keep their own numbers and links. Ambiguous or unsupported templates can remain text only. The importer does not copy arbitrary effects or execute template macros. Existing actors and artwork-only updates are unaffected.
+
+## NPC equipment in 0.12.0
+
+For pasted monsters, Quick Imports checks the system Equipment pack first, then legacy Items. Include the Gear line for quantities, armor and carried items. Preview the matched gear and any unmatched names before saving. A weapon attack with parsed damage can match even without a Gear line.
+
+The importer keeps the printed attack bonus, damage parts and Multiattack links on matched weapons. A listed weapon and matching attack share one item. Armor is carried unequipped to preserve flat AC. Unmatched attacks keep their parsed features. Reimport from pasted text to upgrade an existing pack entry.
