@@ -1,3 +1,4 @@
+import {repairImages,imageDir} from "./image-storage.mjs";
 import {findFeatures,applyFeatures} from "./feature-packs.mjs";
 import {spellPlan,attachSpells} from "./spells.mjs";
 import {artwork,localizer,applyPortrait} from "./artwork.mjs";
@@ -15,13 +16,26 @@ export function link(value){
 export function openImport(npc){
  const d=document.createElement("dialog");
  d.style.cssText="width:500px;max-height:88vh;overflow:auto;background:#202530;color:#eee;padding:22px;border:1px solid #bc995e;border-radius:10px";
- d.innerHTML='<form style="display:grid;gap:10px"><strong>Quick Imports 0.11.0 · '+(npc?'Monster':'Item')+'</strong><input required name="url" placeholder="Paste D&D Beyond URL"><button type="button" id="lookup">Find in compendiums</button><div id="msg" role="status"></div><label>Copy the stat block or item text here if no match is found</label><textarea rows="7" maxlength="50000" name="body"></textarea><button type="button" id="read">Preview pasted text</button><section hidden><label>Name<input name="title"></label><div id="stats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"></div><label>Save to<select name="destination"><option value="pack">Compendium only</option><option value="world">World only</option><option value="both">Both</option></select></label><button id="saveImport" type="button">Import</button><div id="saveStatus" role="alert" style="white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;line-height:1.4"></div></section><button type="button" id="cancel">Close</button></form>';
+ d.innerHTML='<form style="display:grid;gap:10px"><strong>Quick Imports 0.11.1 · '+(npc?'Monster':'Item')+'</strong><input required name="url" placeholder="Paste D&D Beyond URL"><button type="button" id="lookup">Find in compendiums</button><div id="msg" role="status"></div><label>Copy the stat block or item text here if no match is found</label><textarea rows="7" maxlength="50000" name="body"></textarea><button type="button" id="read">Preview pasted text</button><section hidden><label>Name<input name="title"></label><div id="stats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"></div><label>Save to<select name="destination"><option value="pack">Compendium only</option><option value="world">World only</option><option value="both">Both</option></select></label><button id="saveImport" type="button">Import</button><div id="saveStatus" role="alert" style="white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;line-height:1.4"></div></section><button type="button" id="cancel">Close</button></form>';
  document.body.append(d);
  const q=x=>d.querySelector(x), f=q("form"), field=k=>f.elements.namedItem(k), msg=t=>q("#msg").textContent=t;
  let source,ref;
  const localCopy=localizer();
  const picture=npc?artwork(d,field("body")):null;
  libraryPanel(d,npc);
+ if(npc){
+ const repair=document.createElement("button");
+ repair.type="button";repair.textContent="Repair old artwork links";
+ const help=document.createElement("small");
+ help.textContent="Copy backed-up images to Data/"+imageDir+"/ before repairing links.";
+ repair.onclick=async()=>{
+ repair.disabled=true;
+ try{help.textContent="Checking image paths…";help.textContent=await repairImages()}
+ catch(e){help.textContent="Repair stopped. Check permissions and retry. "+e.message}
+ finally{repair.disabled=false}
+ };
+ field("body").before(repair,help);
+ }
  const destination=field("destination");
  destination.options[0].textContent=packName(npc)+" only";
  destination.options[2].textContent=packName(npc)+" + world";
@@ -185,7 +199,7 @@ export function openImport(npc){
  resolved.style.cssText="display:block;overflow-wrap:anywhere;color:#c3d7e7";
  const portrait=art.querySelector('[name="art"]');
  portrait.after(resolved);
- portrait.oninput=()=>{if(portrait.value.trim()&&picture.ready)picture.reset();try{resolved.textContent=(/^https:/i.test(portrait.value.trim())?"Will download to Foundry before saving.":portraitPath(portrait.value))||"Default folder · Data/modules/beyond-quick-import/imgs/"}catch(e){resolved.textContent=e.message}};
+ portrait.oninput=()=>{if(portrait.value.trim()&&picture.ready)picture.reset();try{resolved.textContent=(/^https:/i.test(portrait.value.trim())?"Will download to Foundry before saving.":portraitPath(portrait.value))||"Default folder · Data/quick-imports-art/imgs/"}catch(e){resolved.textContent=e.message}};
  portrait.oninput();
  stats.append(art);
  for(const el of art.querySelectorAll('input:not([type=checkbox]),button'))el.style.cssText="width:100%;background:#343f50;color:white;border:1px solid #818b98;height:auto;min-height:32px;white-space:normal";

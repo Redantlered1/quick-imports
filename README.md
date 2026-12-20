@@ -16,7 +16,9 @@ The Monster and Items packs are shared across enabled worlds on the same host. R
 
 ## Protect your data
 
-With Foundry stopped, back up Data/modules/quick-imports-library, Data/modules/beyond-quick-import/imgs and Data/quick-imports-art before updating or changing hosts. An importer update can remove images inside the module directory. Restore them at the same paths. Never reinstall the empty library over populated packs. Copy your populated library and artwork separately when migrating to Sqyre. Releases include empty packs only.
+**Before upgrading from 0.11.0 or earlier**, stop Foundry and copy the contents of Data/modules/beyond-quick-import/imgs/ to Data/quick-imports-art/imgs/ without renaming files or overwriting existing files. Keep a separate backup. After updating, open Actors → Quick Import Monster → Repair old artwork links as GM. Review the counts and repeat in each world. Only matching filenames in the new directory are relinked. Restore missing images from backup or replace them with Update art only.
+
+From 0.11.1, the first GM world launch creates Data/quick-imports-art/imgs/ if needed. New uploads and bare filenames use this shared location. Older files directly in Data/quick-imports-art/ can stay there. Back up the entire Data/quick-imports-art/ and Data/modules/quick-imports-library/ folders with Foundry stopped. Move both to a new host at the same paths. Never reinstall the empty library over populated packs.
 
 ## Publishing
 

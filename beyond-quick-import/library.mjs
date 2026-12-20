@@ -1,3 +1,4 @@
+import {imageDir} from "./image-storage.mjs";
 import {packKey,packName} from "./storage.mjs";
 
 export function portraitPath(input){
@@ -5,7 +6,7 @@ export function portraitPath(input){
  if(!path)return "";
  if(/^https:\/\//i.test(path))return path;
  if(/^(?:[a-z]+:|\/\/)/i.test(path)||/[<>\\]/.test(path)||path.split("/").some(x=>x===".."||x==="."))throw Error("Use a filename, Foundry path or direct HTTPS URL.");
- return path.includes("/")?path.replace(/^\/?Data\//i,""):"modules/beyond-quick-import/imgs/"+path;
+ return path.includes("/")?path.replace(/^\/?Data\//i,""):imageDir+"/"+path;
 }
 
 export function libraryPanel(dialog,npc){

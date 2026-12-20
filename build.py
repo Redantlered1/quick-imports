@@ -33,8 +33,7 @@ for folder, data, filename in [(main, app, "module.json"), (library, lib, "libra
         z.writestr("module.json", raw)
         z.write("LICENSE")
         if folder == main:
-            z.mkdir("imgs/")
-            for path in [*sorted(main.glob("*.mjs")), main/"imgs/README.txt", main/"Example.txt", main/"Ability-Test.txt"]:
+            for path in [*sorted(main.glob("*.mjs")), main/"Example.txt", main/"Ability-Test.txt"]:
                 z.write(path,path.relative_to(main))
         else:
             for pack in data["packs"]:

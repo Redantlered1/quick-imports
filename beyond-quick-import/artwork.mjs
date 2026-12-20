@@ -1,5 +1,5 @@
 // Never read a DDB session. Only inspect explicitly pasted data, never the live clipboard.
-const root="modules/beyond-quick-import/imgs";
+import {imageDir,ensureImages,durablePath} from "./image-storage.mjs";
 const types={"image/png":"png","image/jpeg":"jpg","image/webp":"webp","image/gif":"gif","image/avif":"avif"};
 const limit=16*1024*1024;
 export function artURL(value){
@@ -43,24 +43,22 @@ export async function uploadArt(value,name){
  const stem=name.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"").slice(0,65)||"Portrait";
  const file=new File([blob],stem+"-"+foundry.utils.randomID(10)+"."+types[blob.type],{type:blob.type});
  const Picker=foundry.applications.apps.FilePicker.implementation;
- const send=async path=>{
- const result=await Picker.upload("data",path,file,{},{notify:false});
- if(!result?.path||result.error||/^(?:[a-z]+:|\/\/)/i.test(result.path))throw Error("Upload rejected");
- return result.path;
- };
- try{return await send(root)}catch{
- const fallback="quick-imports-art";
  try{
- try{await Picker.browse("data",fallback)}catch{await Picker.createDirectory("data",fallback)}
- return await send(fallback);
- }catch{throw Error("Foundry could not upload the portrait. Check upload permissions and storage. Clear the portrait to import without it.")}
+ await ensureImages();
+ const result=await Picker.upload("data",imageDir,file,{},{notify:false});
+ const path=result?.path?.startsWith("/")?result.path.slice(1):result?.path;
+ if(!path?.startsWith(imageDir+"/")||result.error)throw Error("Upload rejected");
+ return path;
+ }catch(e){
+ console.warn("Quick Imports | Portrait upload failed",e);
+ throw Error("Could not save artwork to Data/"+imageDir+"/. Check file permissions and storage.");
  }
 }
 export function localizer(){
  const copies=new Map();
  return async (value,name)=>{
  const path=String(value??"").trim();
- if(!/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(path))return path;
+ if(!/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(path))return durablePath(path);
  if(!/^https:\/\//i.test(path))throw Error("Use an HTTPS image or paste the picture itself with Copy Image.");
  if(!copies.has(path))copies.set(path,uploadArt(path,name));
  try{return await copies.get(path)}catch(e){copies.delete(path);throw e}
