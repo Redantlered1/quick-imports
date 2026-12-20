@@ -1,0 +1,31 @@
+name: Release Quick Imports
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: quick-imports-release
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check JavaScript and build packages
+        run: |
+          for file in beyond-quick-import/*.mjs; do node --check "$file"; done
+          echo "TAG=$(python3 build.py)" >> "$GITHUB_ENV"
+          test -f dist/module.json
+      - name: Publish a new version once
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          url="https://github.com/$GH_REPO/releases/latest/download/module.json"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" dist/{module.json,library.json,beyond-quick-import.zip,quick-imports-library.zip} --target "$GITHUB_SHA" --title "Quick Imports $TAG" --notes "Foundry manifest $url — Back up artwork before updating. Keep any populated Quick Imports Library intact."
+          fi
+          echo "Foundry manifest $url" >> "$GITHUB_STEP_SUMMARY"
