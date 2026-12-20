@@ -1,3 +1,4 @@
+import {findFeatures,applyFeatures} from "./feature-packs.mjs";
 import {spellPlan,attachSpells} from "./spells.mjs";
 import {artwork,localizer,applyPortrait} from "./artwork.mjs";
 import "./ability-hooks.mjs";
@@ -14,7 +15,7 @@ export function link(value){
 export function openImport(npc){
  const d=document.createElement("dialog");
  d.style.cssText="width:500px;max-height:88vh;overflow:auto;background:#202530;color:#eee;padding:22px;border:1px solid #bc995e;border-radius:10px";
- d.innerHTML='<form style="display:grid;gap:10px"><strong>Quick Imports 0.10.1 · '+(npc?'Monster':'Item')+'</strong><input required name="url" placeholder="Paste D&D Beyond URL"><button type="button" id="lookup">Find in compendiums</button><div id="msg" role="status"></div><label>Copy the stat block or item text here if no match is found</label><textarea rows="7" maxlength="50000" name="body"></textarea><button type="button" id="read">Preview pasted text</button><section hidden><label>Name<input name="title"></label><div id="stats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"></div><label>Save to<select name="destination"><option value="pack">Compendium only</option><option value="world">World only</option><option value="both">Both</option></select></label><button id="saveImport" type="button">Import</button><div id="saveStatus" role="alert" style="white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;line-height:1.4"></div></section><button type="button" id="cancel">Close</button></form>';
+ d.innerHTML='<form style="display:grid;gap:10px"><strong>Quick Imports 0.11.0 · '+(npc?'Monster':'Item')+'</strong><input required name="url" placeholder="Paste D&D Beyond URL"><button type="button" id="lookup">Find in compendiums</button><div id="msg" role="status"></div><label>Copy the stat block or item text here if no match is found</label><textarea rows="7" maxlength="50000" name="body"></textarea><button type="button" id="read">Preview pasted text</button><section hidden><label>Name<input name="title"></label><div id="stats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"></div><label>Save to<select name="destination"><option value="pack">Compendium only</option><option value="world">World only</option><option value="both">Both</option></select></label><button id="saveImport" type="button">Import</button><div id="saveStatus" role="alert" style="white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;line-height:1.4"></div></section><button type="button" id="cancel">Close</button></form>';
  document.body.append(d);
  const q=x=>d.querySelector(x), f=q("form"), field=k=>f.elements.namedItem(k), msg=t=>q("#msg").textContent=t;
  let source,ref;
@@ -118,6 +119,7 @@ export function openImport(npc){
  }
  return changes;
  }
+ let packFeatures;
  function preview(doc){
  status.textContent="";source=doc;
  destination.value="pack";
@@ -152,6 +154,12 @@ export function openImport(npc){
  preview.textContent="Spells to look up · "+plan.spells.map(x=>x.name+(x.level?" (level "+x.level+")":"")+" — "+(x.uses?x.uses+"/day":"at will")).join(", ");
  summary.append(preview);
  }
+ const featureRows=document.createElement("div");
+ featureRows.textContent="Checking Monster Features…";summary.append(featureRows);
+ packFeatures=findFeatures(sample.items,game.packs);
+ packFeatures.then(sources=>{
+ const matches=applyFeatures(sample,sources,()=>foundry.utils.randomID());
+ featureRows.replaceChildren();
  for(const item of sample.items){
  const acts=Object.values(item.system.activities);
  for(const act of acts.length?acts:[null]){
@@ -159,14 +167,17 @@ export function openImport(npc){
  const rolls=act?.damage?.parts?.map(p=>(p.custom?.formula||p.number+"d"+p.denomination+(p.bonus?(/^-/.test(p.bonus)?"":"+")+p.bonus:""))+" "+p.types.join("/")).join(" + ");
  const kind=act?.type==="utility"?act.activation.type+(act.roll?.formula?" · +"+act.roll.formula+" AC":""):act?.type==="save"?"DC "+act.save.dc.formula+" "+act.save.ability[0].toUpperCase()+" save":act?.type;
  row.textContent=(act?.type==="utility"?item.name:act?.name??item.name)+" — "+(act?kind+(rolls?" · "+rolls:""):"text only");
- row.style.color=act?"#9ddfcf":"#eac488";summary.append(row);
+ const match=matches.get(item);
+ if(match)row.textContent+=" · "+({native:"adapted activity",matched:"parsed activity + system match",icon:"icon only",custom:"custom"})[match];
+ row.style.color=act?"#9ddfcf":"#eac488";featureRows.append(row);
  }
  const notes=item.flags?.[id]?.pattern?.notes;
  if(notes?.length){
  const hint=document.createElement("div");hint.style.cssText="color:#ded5bb;font-size:12px;padding:0 0 6px 10px";
- hint.textContent=notes.join(" • ");summary.append(hint);
+ hint.textContent=notes.join(" • ");featureRows.append(hint);
  }
  }
+ }).catch(e=>{featureRows.textContent="Feature preview unavailable. Check imported activities.";console.warn(e)});
  const art=document.createElement("div");
  art.style.cssText="grid-column:1/-1;display:grid;gap:7px";
  art.innerHTML='<label>Habitat<input name="terrain" placeholder="Mountain, Underdark"></label><label>Or enter an existing image path<input name="art" placeholder="Fire Giant.webp, Foundry path or HTTPS URL"></label><label><input type="checkbox" name="tokenArt" checked> Use portrait for prototype token too</label><button type="button" id="patch">Update art and habitat on world NPC only</button>';
@@ -273,6 +284,10 @@ export function openImport(npc){
  }else if(npc){
  const b=Object.fromEntries(Object.keys(parse("")).map(k=>[k,n(k)]));
  data=monster(field("body").value,b,()=>foundry.utils.randomID());
+ if(mode!=="art"){
+ progress("Matching Monster Features");
+ applyFeatures(data,await packFeatures,()=>foundry.utils.randomID());
+ }
  const plan=spellPlan(plainBlock(field("body").value));
  if(plan.spells.length&&mode!=="art"){
  progress("Finding spells in installed compendiums");

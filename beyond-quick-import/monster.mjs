@@ -1,3 +1,4 @@
+import {sections} from "./feature-packs.mjs";
 import {combatActions} from "./combat-actions.mjs";
 import {enrich,partsFor} from "./patterns.mjs";
 const keys="str dex con int wis cha".split(" "),long="strength dexterity constitution intelligence wisdom charisma".split(" ");
@@ -60,7 +61,8 @@ function features(s,uid){
  if(sv&&!a){act.save={ability:[sv[1].slice(0,3).toLowerCase()],dc:{calculation:"",formula:sv[2]}};act.damage.onSave=/half as much|half damage/i.test(text)?"half":"none"}
  activities[_id]=act;
  }
- return enrich({name,type:"feat",system:{type:{value:"monster"},description,activities,...(uses?{uses}:{})}},rules,uid,sv,group);
+ const feature=enrich({name,type:"feat",system:{type:{value:"monster"},description,activities,...(uses?{uses}:{})}},rules,uid,sv,group);
+ sections.set(feature,group);return feature;
  });
 }
 export function monster(raw,b,uid){

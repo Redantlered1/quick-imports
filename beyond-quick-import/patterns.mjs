@@ -38,7 +38,7 @@ export function enrich(item,rules,uid,sv,group){
  meta.distance=measure(rules,"(?:of|from|emanation|radius)")||area(rules)?.size||0;
  notes.push(meta.turn+" of turn · GM reminder");
  }
- if(spell){delete meta.turn;notes.push("Spell list · manual casting");return attach()}
+ if(spell){delete meta.turn;return attach()}
  let save=first?.type==="save"?first:null;
  if(sv&&first?.type==="attack"){
  const id=uid();
