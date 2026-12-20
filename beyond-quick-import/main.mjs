@@ -1,9 +1,10 @@
+import {spellPlan,attachSpells} from "./spells.mjs";
 import {artwork,localizer,applyPortrait} from "./artwork.mjs";
 import "./ability-hooks.mjs";
 import {libraryPanel,portraitPath} from "./library.mjs";
 import {packKey,packName,saveImport,organize,creatureTypes,folderLabel} from "./storage.mjs";
 import "./charge.mjs";
-import {basics as parse,monster,habitatText,habitat} from "./monster.mjs";
+import {plainBlock,basics as parse,monster,habitatText,habitat} from "./monster.mjs";
 const id="beyond-quick-import";
 export function link(value){
  const m=value.trim().match(/^https:\/\/(?:www\.)?dndbeyond\.com\/(monsters|magic-items|equipment)\/(\d+)(?:-([\w-]+))?\/?(?:[?#].*)?$/i);
@@ -13,7 +14,7 @@ export function link(value){
 export function openImport(npc){
  const d=document.createElement("dialog");
  d.style.cssText="width:500px;max-height:88vh;overflow:auto;background:#202530;color:#eee;padding:22px;border:1px solid #bc995e;border-radius:10px";
- d.innerHTML='<form style="display:grid;gap:10px"><strong>Quick Imports 0.9.3 · '+(npc?'Monster':'Item')+'</strong><input required name="url" placeholder="Paste D&D Beyond URL"><button type="button" id="lookup">Find in compendiums</button><div id="msg" role="status"></div><label>Copy the stat block or item text here if no match is found</label><textarea rows="7" maxlength="50000" name="body"></textarea><button type="button" id="read">Preview pasted text</button><section hidden><label>Name<input name="title"></label><div id="stats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"></div><label>Save to<select name="destination"><option value="pack">Compendium only</option><option value="world">World only</option><option value="both">Both</option></select></label><button id="saveImport" type="button">Import</button><div id="saveStatus" role="alert" style="white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;line-height:1.4"></div></section><button type="button" id="cancel">Close</button></form>';
+ d.innerHTML='<form style="display:grid;gap:10px"><strong>Quick Imports 0.10.0 · '+(npc?'Monster':'Item')+'</strong><input required name="url" placeholder="Paste D&D Beyond URL"><button type="button" id="lookup">Find in compendiums</button><div id="msg" role="status"></div><label>Copy the stat block or item text here if no match is found</label><textarea rows="7" maxlength="50000" name="body"></textarea><button type="button" id="read">Preview pasted text</button><section hidden><label>Name<input name="title"></label><div id="stats" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"></div><label>Save to<select name="destination"><option value="pack">Compendium only</option><option value="world">World only</option><option value="both">Both</option></select></label><button id="saveImport" type="button">Import</button><div id="saveStatus" role="alert" style="white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;line-height:1.4"></div></section><button type="button" id="cancel">Close</button></form>';
  document.body.append(d);
  const q=x=>d.querySelector(x), f=q("form"), field=k=>f.elements.namedItem(k), msg=t=>q("#msg").textContent=t;
  let source,ref;
@@ -120,7 +121,7 @@ export function openImport(npc){
  function preview(doc){
  status.textContent="";source=doc;
  destination.value="pack";
- const s=field("body").value.trim();
+ const s=npc?plainBlock(field("body").value):field("body").value.trim();
  field("title").value=doc?.name||ref.name||s.split("\n")[0];
  const stats=q("#stats");stats.replaceChildren();
  if(!doc&&npc){
@@ -145,6 +146,12 @@ export function openImport(npc){
  const title=document.createElement("strong");
  title.textContent="CR "+(details.cr??"unknown")+" · "+sample.items.length+" features";
  summary.append(title);
+ const plan=spellPlan(s);
+ if(plan.spells.length){
+ const preview=document.createElement("div");
+ preview.textContent="Spells to look up · "+plan.spells.map(x=>x.name+(x.level?" (level "+x.level+")":"")+" — "+(x.uses?x.uses+"/day":"at will")).join(", ");
+ summary.append(preview);
+ }
  for(const item of sample.items){
  const acts=Object.values(item.system.activities);
  for(const act of acts.length?acts:[null]){
@@ -266,6 +273,12 @@ export function openImport(npc){
  }else if(npc){
  const b=Object.fromEntries(Object.keys(parse("")).map(k=>[k,n(k)]));
  data=monster(field("body").value,b,()=>foundry.utils.randomID());
+ const plan=spellPlan(plainBlock(field("body").value));
+ if(plan.spells.length&&mode!=="art"){
+ progress("Finding spells in installed compendiums");
+ const missing=await attachSpells(data,plan,game.packs);
+ if(missing.length&&!confirm("These spells will be text only: "+missing.join(", ")+".\nContinue? Reimporting replaces the pack entry, including existing spells."))return;
+ }
  const chosen=field("creatureType").value;
  if(chosen)data.system.details.type={...data.system.details.type,value:chosen};
  else delete data.system.details.type;

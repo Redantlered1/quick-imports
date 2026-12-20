@@ -27,3 +27,9 @@ For a new release, update the importer version in module.json and main.mjs befor
 ## License
 
 [MIT](LICENSE) © 2026 Redantlered1. Both release archives include this license.
+
+## NPC spells in 0.10.0
+
+Paste a fresh monster stat block including Spellcasting, At Will and N/Day Each lines. Check the preview and import. Open the NPC spell list and cast the individual spells. The Spellcasting feature retains the original text. Quick Imports looks for matching spell items in the 2024 system pack, then the legacy pack and other visible Item packs. Missing spells and shared daily pools may need manual setup. Cancel at the warning to preserve an existing entry.
+
+Reimport from pasted text to upgrade an older pack entry. Existing world actors stay unchanged. To test a fresh world actor, give the preview a unique name and select World only. Back up customized entries before replacing them.

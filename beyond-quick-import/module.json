@@ -1,7 +1,7 @@
 {
   "id": "beyond-quick-import",
   "title": "Quick Imports",
-  "version": "0.9.3",
+  "version": "0.10.0",
   "description": "Import monsters and items into shared packs or the current world.",
   "compatibility": {
     "minimum": "14",

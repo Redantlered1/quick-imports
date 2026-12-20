@@ -6,7 +6,9 @@ const sizes={tiny:"tiny",small:"sm",medium:"med",large:"lg",huge:"huge",gargantu
 const groups={"traits":"passive","actions":"action","bonus actions":"bonus","reactions":"reaction","legendary actions":"legendary","lair actions":"lair","mythic actions":"special","regional effects":"passive","features":"passive"};
 const html=t=>"<p>"+t.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll("\n","<br>")+"</p>";
 const rx=(r,s)=>s.match(r)?.[1];
-const clean=s=>s.replace(/[–−‒‑]/g,"-").replace(/\u00a0/g," ").replace(/\r/g,"").replace(/[ \t]+/g," ").replace(/^ +| +$/gm,"").trim();
+export const plainBlock=s=>s.replace(/\[([^\]\n]+)\]\(https?:\/\/[^)\n]+\)/g,"$1")
+ .replace(/^#{1,6}\s+/gm,"").replace(/\*+/g,"").replace(/^\s*\|(.+)\|\s*$/gm,(_,r)=>r.replaceAll("|"," ")).trim();
+const clean=s=>plainBlock(s).replace(/[–−‒‑]/g,"-").replace(/\u00a0/g," ").replace(/\r/g,"").replace(/[ \t]+/g," ").replace(/^ +| +$/gm,"").trim();
 export function basics(s){
  s=clean(s);
  const n=r=>Number(rx(r,s))||null;
@@ -62,7 +64,7 @@ function features(s,uid){
 }
 export function monster(raw,b,uid){
  const s=clean(raw);
- const info=s.match(/\b(Tiny|Small|Medium|Large|Huge|Gargantuan)\s+(aberration|beast|celestial|construct|dragon|elemental|fey|fiend|giant|humanoid|monstrosity|ooze|plant|undead)(?:\s*\(([^)]*)\))?(?:,\s*([^\n]+))?/i);
+ const info=s.match(/\b(Tiny|Small|Medium|Large|Huge|Gargantuan)(?: or (?:Small|Medium))?\s+(aberration|beast|celestial|construct|dragon|elemental|fey|fiend|giant|humanoid|monstrosity|ooze|plant|undead)(?:\s*\(([^)]*)\))?(?:,\s*([^\n]+))?/i);
  const cr=rx(/^(?:Challenge(?: Rating)?|CR)\s*:?\s*(\d+(?:\/\d+)?)/im,s);
  const rating=cr?Number(cr.split("/")[0])/Number(cr.split("/")[1]||1):null;
  const pb=Number(rx(/(?:Proficiency Bonus|PB)\s*:?\s*\+?(\d+)/i,s))||Math.max(2,1+Math.ceil(rating/4));
