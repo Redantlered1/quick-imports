@@ -1,0 +1,30 @@
+{
+  "id": "beyond-quick-import",
+  "title": "Quick Imports",
+  "version": "0.9.3",
+  "description": "Import monsters and items into shared packs or the current world.",
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14"
+  },
+  "relationships": {
+    "systems": [
+      {
+        "id": "dnd5e",
+        "type": "system"
+      }
+    ],
+    "requires": [
+      {
+        "id": "quick-imports-library",
+        "type": "module",
+        "compatibility": {
+          "minimum": "1.0.0"
+        }
+      }
+    ]
+  },
+  "esmodules": [
+    "main.mjs"
+  ]
+}

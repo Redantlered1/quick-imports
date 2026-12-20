@@ -1,0 +1,20 @@
+Frostgate Sentinel
+Large Construct, Unaligned
+AC 16 Initiative +3 (13)
+HP 68 (8d10 + 24)
+Speed 30 ft., climb 20 ft.
+Mod Save Mod Save Mod Save
+Str 18 +4 +6 Dex 12 +1 +1 Con 16 +3 +5
+Int 8 -1 -1 Wis 14 +2 +2 Cha 6 -2 -2
+Skills Perception +4, Athletics +6
+Resistances Cold
+Immunities Poison; Charmed, Poisoned
+Senses Darkvision 60 ft., Passive Perception 14
+Languages Understands Common
+CR 4 (XP 1,100; PB +2)
+Traits
+Watchful. The sentinel cannot be surprised while awake.
+Actions
+Multiattack. The sentinel makes two Maul attacks.
+Maul. Melee Attack Roll: +6, reach 10 ft. Hit: 13 (2d8 + 4) Bludgeoning damage plus 3 (1d6) Cold damage.
+Winter Pulse (Recharge 5–6). Constitution Saving Throw: DC 13, each creature in a 15-foot Cone. Failure: 14 (4d6) Cold damage. Success: Half as much damage.

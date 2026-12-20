@@ -1,0 +1,18 @@
+Cinderback Warden
+Large Elemental, Unaligned
+AC 16 Initiative +2 (12)
+HP 90 (12d10 + 24)
+Speed 40 ft.
+Str 18 +4 +4 Dex 14 +2 +2 Con 14 +2 +2
+Int 10 +0 +0 Wis 12 +1 +1 Cha 8 -1 -1
+Senses Darkvision 60 ft., Passive Perception 11
+Languages Ignan
+CR 6 (XP 2,300; PB +3)
+Traits
+Smoldering Hide. At the start of its turn, the warden sheds sparks.
+Actions
+Furnace Breath (Recharge 5–6). Dexterity Saving Throw: DC 15, each creature in a 30-foot Cone. Failure: 28 (8d6) Fire damage. Success: Half as much damage.
+Blast Wave. Each creature in a 10-foot emanation must succeed on a DC 15 Strength saving throw or be pushed up to 15 feet away and knocked prone.
+Quake Hammer. Melee Weapon Attack: +7 to hit, reach 10 ft., one target. Hit: 13 (2d8 + 4) bludgeoning damage. The target must succeed on a DC 15 Strength saving throw or fall prone.
+Ember Sweep. The warden moves up to 30 feet. When it enters a creature’s space, that creature must succeed on a DC 14 Dexterity saving throw or take 7 (2d6) fire damage.
+Flare. A point within 90 feet erupts in a 20-foot-radius sphere. Each creature there must make a DC 14 Dexterity saving throw, taking 14 (4d6) fire damage on a failed save, or half as much on a successful one.

@@ -1,0 +1,10 @@
+{
+ "id":"quick-imports-library","title":"Quick Imports - Library","version":"1.0.0",
+ "description":"Shared storage for Quick Imports. Back up this entire module before moving it. Never reinstall over populated packs.",
+ "compatibility":{"minimum":"14","verified":"14"},
+ "relationships":{"systems":[{"id":"dnd5e","type":"system"}]},
+ "packs":[
+ {"name":"monster","label":"Quick Imports - Monster","path":"packs/monster","type":"Actor","system":"dnd5e","ownership":{"PLAYER":"NONE","ASSISTANT":"OWNER"}},
+ {"name":"items","label":"Quick Imports - Items","path":"packs/items","type":"Item","system":"dnd5e","ownership":{"PLAYER":"NONE","ASSISTANT":"OWNER"}}
+ ]
+}
