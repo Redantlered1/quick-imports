@@ -1,3 +1,4 @@
+import {combatActions} from "./combat-actions.mjs";
 import {enrich,partsFor} from "./patterns.mjs";
 const keys="str dex con int wis cha".split(" "),long="strength dexterity constitution intelligence wisdom charisma".split(" ");
 const types="acid bludgeoning cold fire force lightning necrotic piercing poison psychic radiant slashing thunder".split(" ");
@@ -109,6 +110,7 @@ export function monster(raw,b,uid){
  const lr=rx(/Legendary Resistance \((\d+)\/Day/i,s);if(lr)resources.legres={max:+lr};
  const tail=s.replace(/^[\s\S]*?^(?:Challenge(?: Rating)?|CR)\s*:?[ \t]*\d+[^\n]*\n/im,"");
  const items=features(tail,uid);
+ combatActions(items,uid);
  if(/fire giant dreadn[oa]ught/i.test(s.split("\n")[0])){
  for(const item of items){
  if(!/^Shield Charge\b/i.test(item.name))continue;

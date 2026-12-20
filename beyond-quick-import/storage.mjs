@@ -54,7 +54,7 @@ export async function saveImport(data,npc,mode,progress=()=>{}){
  step("Checking world");
  if(Array.from((npc?game.actors:game.items).values()).some(duplicate))throw Object.assign(Error("Already in this world. No changes made."),{duplicate:true});
  step("Saving world copy");
- world=await Doc.create(foundry.utils.deepClone(data),{renderSheet:false});
+ world=await Doc.create(foundry.utils.deepClone(data),{renderSheet:false,keepEmbeddedIds:true});
  if(!world)throw Error("Foundry cancelled creation. Check the document data.");
  results.push("world");
  }catch(e){failed(e)}
@@ -81,7 +81,7 @@ export async function saveImport(data,npc,mode,progress=()=>{}){
  }else{
  if(npc){step("Preparing "+folderLabel(copy.system?.details?.type)+" folder");copy.folder=await typeFolder(pack,copy)}
  step("Saving to "+label);
- stored=await Doc.create(copy,{pack:pack.collection,renderSheet:false});
+ stored=await Doc.create(copy,{pack:pack.collection,renderSheet:false,keepEmbeddedIds:true});
  if(!stored)throw Error("Foundry cancelled creation. Check the pack permissions.");
  results.push(label);
  }
